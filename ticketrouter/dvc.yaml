@@ -1,0 +1,71 @@
+stages:
+  prepare:
+    cmd: python -m src.prepare
+    deps:
+      - src/prepare.py
+      - src/data_loader.py
+      - src/features.py
+      - data/sample_flows.csv
+    params:
+      - data
+      - features.tier
+    outs:
+      - data/prepared
+
+  baseline:
+    cmd: python -m src.baseline
+    deps:
+      - src/baseline.py
+      - src/baselines_lib.py
+      - src/scoring.py
+      - data/prepared
+    params:
+      - baseline
+      - scoring.alpha
+      - train.seed
+    metrics:
+      - metrics/baseline.json:
+          cache: false
+
+  train:
+    cmd: python -m src.train
+    deps:
+      - src/train.py
+      - src/model.py
+      - src/features.py
+      - src/scoring.py
+      - data/prepared
+    params:
+      - features
+      - model
+      - train
+      - scoring
+    outs:
+      - models
+
+  evaluate:
+    cmd: python -m src.evaluate
+    deps:
+      - src/evaluate.py
+      - src/predictor.py
+      - src/scoring.py
+      - models
+      - data/prepared
+    metrics:
+      - metrics/eval.json:
+          cache: false
+    outs:
+      - metrics/per_family.txt:
+          cache: false
+
+  gate:
+    cmd: python -m src.gate
+    deps:
+      - src/gate.py
+      - metrics/eval.json
+      - metrics/baseline.json
+    params:
+      - gate
+    outs:
+      - metrics/gate.json:
+          cache: false

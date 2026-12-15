@@ -1,0 +1,66 @@
+# All tunable settings live here. DVC tracks this file, so changing a value
+# and running `dvc repro` re-runs only the stages that depend on it.
+
+data:
+  source: sample        # sample | unsw_nb15 | unsw_nb15_hf | cic_ids2017
+  protocol: random      # random (Protocol I) | chronological (Protocol II / III)
+  rows_per_file: 150000 # UNSW-NB15 raw CSV row cap per file (4 x 150k = 600k flows)
+  n_train: 64000        # benign training flows (capped automatically on sample)
+  n_val: 5000           # benign validation flows -> residual stats (mu_k, sigma_k)
+  n_cal: 5000           # benign calibration flows -> threshold tau
+  n_test_normal: 6000   # Protocol I: 6,000; Protocol II/III: 20,000
+  n_test_attack: 25000  # Protocol I: 25,000; Protocol II/III: 40,000
+  seed: 0
+
+features:
+  tier: ABC             # A (24 IP+timing) | AB (31 +TCP) | ABC (36 full benchmark)
+  spectral_k: 32        # K smallest non-trivial Laplacian eigenvectors
+  max_nodes: 10000
+  num_frequencies: 16   # F log-spaced frequencies in [freq_min, freq_max]
+  freq_min: 1.0
+  freq_max: 10000.0
+  clip_time: false      # clip normalised time to [0, 1] at inference
+
+model:
+  hidden_dim: 256
+  hidden_layers: 6
+  omega_0: 30.0
+  gcm: true             # Graph-Conditioned Modulation (2-layer GAT + FiLM)
+  gnn_layers: 2
+  gnn_hidden_dim: 128
+  hfd: true             # Hierarchical Frequency Decomposition (low/high SIREN + gate)
+  low_omega: 10.0
+  high_omega: 60.0
+  attention_dim: 64
+
+train:
+  epochs: 50
+  batch_size: 1024
+  lr: 5.0e-5
+  beta1: 0.9
+  beta2: 0.999
+  weight_decay: 1.0e-4
+  huber_delta: 1.0
+  lipschitz_reg: 1.0e-4
+  compactness_weight: 0.1
+  grad_clip: 1.0
+  device: auto          # auto (cuda if available else cpu) | cpu | cuda
+  seed: 0
+
+scoring:
+  kappa: null           # null -> ceil(d / 4) = 9 for 36 features (Table 5 & 18)
+  standardise: sd       # sd (paper Eq. 4) | var
+  alpha: 0.05           # target FPR on benign calibration partition (Eq. 6)
+  rolling_window_agg: false
+
+baseline:
+  methods:
+    - Isolation Forest
+    - Dense Autoencoder
+
+gate:                   # release gate checked by src/gate.py (and CI)
+  min_f1: 0.85
+  min_auroc: 0.90
+  max_fpr: 0.10
+  max_f1_gap_to_baseline: 0.05
+  register: true        # register passing models in the MLflow model registry

@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+.venv/
+mlruns/
+mlartifacts/
+mlflow.db
+logs/
+reports/
+cache/
+results/
+tables/
+figures/
+/data/prepared
+/data/UNSW_NB15
+/data/CIC-IDS2017
+/models
+build/
