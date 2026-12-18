@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "checks": {
+    "f1 0.994 >= min_f1 0.85": true,
+    "auroc 1.000 >= min_auroc 0.9": true,
+    "fpr 0.052 <= max_fpr 0.1": true,
+    "f1 0.994 >= baseline 0.994 - 0.05": true
+  }
+}

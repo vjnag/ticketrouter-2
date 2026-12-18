@@ -1,0 +1,12 @@
+GraphINR-IDS Evaluation (sample / random / tier ABC)
+Accuracy: 98.99% | Precision: 98.77% | Recall: 100.00% | F1: 99.38%
+AUROC: 100.00% | AUPRC: 100.00% | FPR: 5.21% | Threshold tau: 2.5418
+Attack/Benign MSE ratio: 3.8x | OOV flows: 200 | Latency: 0.0578 ms/flow
+
+Attack family                Detected    Total    TPR (%)
+----------------------------------------------------------
+DoS                               160      160    100.00%
+Exploits                          160      160    100.00%
+Fuzzers                           160      160    100.00%
+Generic                           160      160    100.00%
+Reconnaissance                    160      160    100.00%

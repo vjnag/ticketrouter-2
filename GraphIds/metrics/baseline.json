@@ -1,0 +1,101 @@
+{
+  "best_method": "Dense Autoencoder",
+  "accuracy": 0.9909274193548387,
+  "precision": 0.9888751545117429,
+  "recall": 1.0,
+  "f1": 0.9944064636420137,
+  "auroc": 1.0,
+  "auprc": 1.0,
+  "fpr": 0.046875,
+  "train_seconds": 16.29995346069336,
+  "per_method": {
+    "Isolation Forest": {
+      "accuracy": 0.8104838709677419,
+      "precision": 0.9951456310679612,
+      "recall": 0.76875,
+      "f1": 0.8674188998589563,
+      "fpr": 0.015625,
+      "tp": 615,
+      "fp": 3,
+      "tn": 189,
+      "fn": 185,
+      "threshold": 0.5589023223544162,
+      "auroc": 0.97966796875,
+      "auprc": 0.9944109746132205,
+      "per_family": {
+        "DoS": {
+          "detected": 160,
+          "total": 160,
+          "tpr": 1.0
+        },
+        "Exploits": {
+          "detected": 112,
+          "total": 160,
+          "tpr": 0.7
+        },
+        "Fuzzers": {
+          "detected": 151,
+          "total": 160,
+          "tpr": 0.94375
+        },
+        "Generic": {
+          "detected": 32,
+          "total": 160,
+          "tpr": 0.2
+        },
+        "Reconnaissance": {
+          "detected": 160,
+          "total": 160,
+          "tpr": 1.0
+        }
+      },
+      "wall_clock_s": 3.9857189655303955,
+      "method": "Isolation Forest",
+      "seed": 0
+    },
+    "Dense Autoencoder": {
+      "accuracy": 0.9909274193548387,
+      "precision": 0.9888751545117429,
+      "recall": 1.0,
+      "f1": 0.9944064636420137,
+      "fpr": 0.046875,
+      "tp": 800,
+      "fp": 9,
+      "tn": 183,
+      "fn": 0,
+      "threshold": 0.06164524331688881,
+      "auroc": 1.0,
+      "auprc": 1.0,
+      "per_family": {
+        "DoS": {
+          "detected": 160,
+          "total": 160,
+          "tpr": 1.0
+        },
+        "Exploits": {
+          "detected": 160,
+          "total": 160,
+          "tpr": 1.0
+        },
+        "Fuzzers": {
+          "detected": 160,
+          "total": 160,
+          "tpr": 1.0
+        },
+        "Generic": {
+          "detected": 160,
+          "total": 160,
+          "tpr": 1.0
+        },
+        "Reconnaissance": {
+          "detected": 160,
+          "total": 160,
+          "tpr": 1.0
+        }
+      },
+      "wall_clock_s": 11.133679389953613,
+      "method": "Dense Autoencoder",
+      "seed": 0
+    }
+  }
+}

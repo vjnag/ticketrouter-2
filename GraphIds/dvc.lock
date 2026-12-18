@@ -1,0 +1,204 @@
+schema: '2.0'
+stages:
+  prepare:
+    cmd: python -m src.prepare
+    deps:
+    - path: data/sample_flows.csv
+      hash: md5
+      md5: b77e6d2ce1de51d95963b8f7ef1d3d5b
+      size: 623616
+    - path: src/data_loader.py
+      hash: md5
+      md5: aae1f3a3be38bd980d74ecee308b39e4
+      size: 17152
+    - path: src/features.py
+      hash: md5
+      md5: ec57471038134f173b23aaefc6dbb094
+      size: 12864
+    - path: src/prepare.py
+      hash: md5
+      md5: 004cc7aafd50720f8addacc07ee29973
+      size: 2791
+    params:
+      params.yaml:
+        data:
+          source: sample
+          protocol: random
+          rows_per_file: 150000
+          n_train: 64000
+          n_val: 5000
+          n_cal: 5000
+          n_test_normal: 6000
+          n_test_attack: 25000
+          seed: 0
+        features.tier: ABC
+    outs:
+    - path: data/prepared
+      hash: md5
+      md5: 9dd45025ae74b345d54503981d0510e5.dir
+      size: 305323
+      nfiles: 5
+  baseline:
+    cmd: python -m src.baseline
+    deps:
+    - path: data/prepared
+      hash: md5
+      md5: 9dd45025ae74b345d54503981d0510e5.dir
+      size: 305323
+      nfiles: 5
+    - path: src/baseline.py
+      hash: md5
+      md5: 06ee737183afd7760d644038429d3995
+      size: 3062
+    - path: src/baselines_lib.py
+      hash: md5
+      md5: fb00e394c55aaf3811db3a40d0f7b0f8
+      size: 16075
+    - path: src/scoring.py
+      hash: md5
+      md5: 7fde0cf82099968db0c9973407c7b328
+      size: 7277
+    params:
+      params.yaml:
+        baseline:
+          methods:
+          - Isolation Forest
+          - Dense Autoencoder
+        scoring.alpha: 0.05
+        train.seed: 0
+    outs:
+    - path: metrics/baseline.json
+      hash: md5
+      md5: e8afe7b79fab8322a9a46d565d986838
+      size: 2356
+  train:
+    cmd: python -m src.train
+    deps:
+    - path: data/prepared
+      hash: md5
+      md5: 9dd45025ae74b345d54503981d0510e5.dir
+      size: 305323
+      nfiles: 5
+    - path: src/features.py
+      hash: md5
+      md5: ec57471038134f173b23aaefc6dbb094
+      size: 12864
+    - path: src/model.py
+      hash: md5
+      md5: f7586b2a1525f0966fe6a8e30ae1105b
+      size: 22832
+    - path: src/scoring.py
+      hash: md5
+      md5: 7fde0cf82099968db0c9973407c7b328
+      size: 7277
+    - path: src/train.py
+      hash: md5
+      md5: 0b2dec9d79f0fa07bc7fb7bf50e51b20
+      size: 10530
+    params:
+      params.yaml:
+        features:
+          tier: ABC
+          spectral_k: 32
+          max_nodes: 10000
+          num_frequencies: 16
+          freq_min: 1.0
+          freq_max: 10000.0
+          clip_time: false
+        model:
+          hidden_dim: 256
+          hidden_layers: 6
+          omega_0: 30.0
+          gcm: true
+          gnn_layers: 2
+          gnn_hidden_dim: 128
+          hfd: true
+          low_omega: 10.0
+          high_omega: 60.0
+          attention_dim: 64
+        scoring:
+          kappa:
+          standardise: sd
+          alpha: 0.05
+          rolling_window_agg: false
+        train:
+          epochs: 50
+          batch_size: 1024
+          lr: 5e-05
+          beta1: 0.9
+          beta2: 0.999
+          weight_decay: 0.0001
+          huber_delta: 1.0
+          lipschitz_reg: 0.0001
+          compactness_weight: 0.1
+          grad_clip: 1.0
+          device: auto
+          seed: 0
+    outs:
+    - path: models
+      hash: md5
+      md5: dff8821492b00751f31f9169d869fc56.dir
+      size: 15838718
+      nfiles: 4
+  evaluate:
+    cmd: python -m src.evaluate
+    deps:
+    - path: data/prepared
+      hash: md5
+      md5: 9dd45025ae74b345d54503981d0510e5.dir
+      size: 305323
+      nfiles: 5
+    - path: models
+      hash: md5
+      md5: dff8821492b00751f31f9169d869fc56.dir
+      size: 15838718
+      nfiles: 4
+    - path: src/evaluate.py
+      hash: md5
+      md5: 736473be12127df43c352d364cde1b98
+      size: 2757
+    - path: src/predictor.py
+      hash: md5
+      md5: 9daa7b95106df19814a6035ebb82f2c7
+      size: 8772
+    - path: src/scoring.py
+      hash: md5
+      md5: 7fde0cf82099968db0c9973407c7b328
+      size: 7277
+    outs:
+    - path: metrics/eval.json
+      hash: md5
+      md5: e006f247234faba75708ac06576aea0a
+      size: 400
+    - path: metrics/per_family.txt
+      hash: md5
+      md5: 26394308eb186e80ae6393191c4feb26
+      size: 683
+  gate:
+    cmd: python -m src.gate
+    deps:
+    - path: metrics/baseline.json
+      hash: md5
+      md5: e8afe7b79fab8322a9a46d565d986838
+      size: 2356
+    - path: metrics/eval.json
+      hash: md5
+      md5: e006f247234faba75708ac06576aea0a
+      size: 400
+    - path: src/gate.py
+      hash: md5
+      md5: ea893859e35687130ef46cc1fa56be37
+      size: 1882
+    params:
+      params.yaml:
+        gate:
+          min_f1: 0.85
+          min_auroc: 0.9
+          max_fpr: 0.1
+          max_f1_gap_to_baseline: 0.05
+          register: true
+    outs:
+    - path: metrics/gate.json
+      hash: md5
+      md5: 11f2e41e9fa55aadc1b485c1b44e2e3e
+      size: 210
