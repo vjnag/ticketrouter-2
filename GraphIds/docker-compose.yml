@@ -1,0 +1,30 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "7860:7860"
+    environment:
+      PORT: "7860"
+      MODEL_DIR: "/app/models"
+      PREDICTION_LOG: "/app/logs/predictions.jsonl"
+    volumes:
+      - ./logs:/app/logs
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:7860/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+  pipeline:
+    build:
+      context: .
+      dockerfile: Dockerfile.pipeline
+    profiles: ["pipeline"]
+    working_dir: /app
+    volumes:
+      - .:/app
+    environment:
+      MLFLOW_TRACKING_URI: "sqlite:///mlflow.db"
+    command: ["sh", "-c", "dvc repro --force && pytest -q"]

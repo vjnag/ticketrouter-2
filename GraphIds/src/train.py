@@ -47,7 +47,7 @@ def _log_pyfunc_model(model_dir: Path) -> str:
         "python_model": GraphINRIDSModel(),
         "artifacts": {"model_dir": str(model_dir)},
         "code_paths": ["src"],
-        "pip_requirements": ["numpy", "pandas", "scipy"],
+        "pip_requirements": ["numpy", "pandas"],
     }
     if "name" in sig:
         info = mlflow.pyfunc.log_model(name="model", **kwargs)

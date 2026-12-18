@@ -214,3 +214,20 @@ def test_numpy_predictor_and_recalibrate_roundtrip(tmp_path):
         update_stats=True,
     )
     assert recal_info["n_burn_in"] == 30 and np.isfinite(recal_info["threshold"])
+
+
+def test_serving_imports_need_no_torch_or_scipy():
+    """Simulate the lean Docker serving image (requirements-serve.txt only) in a clean process."""
+    import subprocess
+    import sys
+
+    code = "\n".join([
+        "import sys",
+        "for p in ('torch', 'scipy', 'scipy.sparse', 'scipy.sparse.linalg', 'sklearn', 'pandas', 'mlflow'):",
+        "    sys.modules[p] = None",
+        "from src.features import MinMax, RevGraph, TimeNormaliser",
+        "from src.scoring import Scorer",
+        "from src.predictor import Predictor",
+        "assert Predictor is not None",
+    ])
+    subprocess.run([sys.executable, "-c", code], check=True)

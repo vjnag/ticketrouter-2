@@ -1,8 +1,8 @@
-"""Graph, temporal, and flow-feature encoders for GraphINR-IDS (NumPy/SciPy only).
+"""Graph, temporal, and flow-feature encoders for GraphINR-IDS (NumPy-first).
 
-This module intentionally has NO PyTorch dependency so lightweight serving
-containers (src/predictor.py + app/main.py) can load and run the trained
-encoders without installing PyTorch.
+This module intentionally avoids top-level PyTorch or SciPy imports so lightweight
+serving containers (src/predictor.py + app/main.py) can run using only NumPy.
+SciPy sparse eigensolvers are imported lazily only during graph fitting.
 """
 from __future__ import annotations
 
@@ -11,8 +11,6 @@ from dataclasses import dataclass
 from typing import Dict, List, Optional, Tuple
 
 import numpy as np
-from scipy.sparse import csr_matrix
-from scipy.sparse.linalg import eigsh
 
 UNSW_RAW_COLS: List[str] = [
     "srcip", "sport", "dstip", "dsport", "proto", "state", "dur", "sbytes",
@@ -126,6 +124,8 @@ class RevGraph:
         self.edge_index: Optional[np.ndarray] = None
 
     def fit(self, src: np.ndarray, dst: np.ndarray, verbose: bool = True) -> "RevGraph":
+        from scipy.sparse import csr_matrix
+
         src_arr = np.asarray(src, dtype=str)
         dst_arr = np.asarray(dst, dtype=str)
         ips = np.unique(np.concatenate([src_arr, dst_arr]))
@@ -168,7 +168,7 @@ class RevGraph:
             )
         return self
 
-    def _spectral(self, A: csr_matrix) -> None:
+    def _spectral(self, A) -> None:
         N = self.num_nodes
         Ad = A.toarray().astype(np.float64)
         Ad = (Ad + Ad.T) / 2.0
@@ -184,6 +184,9 @@ class RevGraph:
             o = np.argsort(vals)
             vals, vecs = vals[o], vecs[:, o]
         else:
+            from scipy.sparse import csr_matrix
+            from scipy.sparse.linalg import eigsh
+
             try:
                 vals, vecs = eigsh(csr_matrix(L), k=k + 1, which="SM", tol=1e-6)
                 o = np.argsort(vals)

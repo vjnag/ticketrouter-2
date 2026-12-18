@@ -1,0 +1,15 @@
+# Full training, DVC pipeline, monitoring, and test environment (CPU PyTorch).
+# Use this locally when Python/PyTorch/DVC are not installed on the host:
+#   docker build -f Dockerfile.pipeline -t graphinr-ids:pipeline .
+#   docker run --rm -v "${PWD}:/app" graphinr-ids:pipeline dvc repro
+FROM python:3.12-slim
+
+WORKDIR /app
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+
+RUN pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu
+COPY requirements-serve.txt requirements.txt ./
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY . .
+CMD ["bash"]

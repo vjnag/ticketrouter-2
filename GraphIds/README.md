@@ -33,6 +33,7 @@ paper ─► reproduce (UNSW-NB15 / CIC-IDS2017) ─► DVC pipeline ─► gate
 | `notebooks/graphinr_ids_colab.ipynb` | One-click Google Colab notebook to reproduce the paper & MLOps workflow |
 | `notebooks/ticketrouter_session.ipynb` | Session notebook for incremental MLOps workshop sessions in Colab |
 | `deploy/` & `Dockerfile` | Light NumPy Docker serving container (`~90 MB` RAM) + Render / Hugging Face Space deployers |
+| `Dockerfile.pipeline` & `docker-compose.yml` | Full CPU-PyTorch pipeline container (`dvc repro`, `pytest`) + Compose API/pipeline services |
 | `.github/workflows/ci.yml` | Ruff lint → unit tests → sample `dvc repro` → API & NumPy/PyTorch parity tests → Docker smoke test |
 
 ## Reproducing the paper in Google Colab
@@ -71,6 +72,25 @@ python -m monitoring.drift_report --tail 200
 
 # 6. Recover from distribution shift via label-free burn-in recalibration (§6.4.1)
 python -m monitoring.recalibrate --burn-in 1000
+```
+
+## Docker (serving & full pipeline)
+
+Google Colab cannot run the Docker daemon, so Docker builds run locally (with Docker Desktop), in GitHub Actions ([.github/workflows/ci.yml](.github/workflows/ci.yml)), or on Render/HF Spaces.
+
+```bash
+# 1. Run the full DVC pipeline + tests inside Docker (no local Python/PyTorch/DVC needed)
+docker compose --profile pipeline run --rm pipeline
+
+# 2. Build and run the lean pure-NumPy serving image (requires trained models/ from step 1 or Colab)
+docker build -t graphinr-ids:serve .
+docker run -d -p 7860:7860 --name graphinr graphinr-ids:serve
+curl -sf http://localhost:7860/health
+curl -sf -X POST http://localhost:7860/predict -H "Content-Type: application/json" \
+  -d '{"srcip":"10.0.1.1","dstip":"172.16.0.10","stime":1421927450,"features":{"dur":0.14,"sbytes":1100,"dbytes":2600,"Spkts":10,"Dpkts":12,"sttl":64,"dttl":60}}'
+
+# Or launch with Docker Compose (persists logs/ for Evidently drift reports)
+docker compose up -d api
 ```
 
 ## Notes on MLOps design & paper faithfulness

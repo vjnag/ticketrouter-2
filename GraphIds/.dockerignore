@@ -1,5 +1,5 @@
 .git
-.dvc/cache
+.dvc
 mlruns
 mlflow.db
 mlartifacts
@@ -8,6 +8,15 @@ logs
 reports
 metrics
 tests
+cache
+results
+tables
+figures
+papers
+notebooks
+build
+scripts
 __pycache__
 *.pyc
+.pytest_cache
 .venv
